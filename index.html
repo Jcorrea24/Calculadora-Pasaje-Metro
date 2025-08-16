@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Pasajes con Calendario</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+      margin: auto;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .logo-container {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    #iconoImagen {
+      max-height: 80px;
+      margin-bottom: 10px;
+    }
+    .form-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    input[type="number"], input[type="date"] {
+      padding: 5px;
+      width: 120px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      overflow-x: auto;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    .controls {
+      margin-top: 20px;
+      text-align: center;
+    }
+    button {
+      background-color: #0078D7;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      font-size: 1em;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #005fa3;
+    }
+    .resultado {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e0ffe0;
+      border: 1px solid #b2d8b2;
+      font-size: 1.2em;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .form-group {
+        flex-direction: column;
+        align-items: center;
+      }
+      input[type="number"], input[type="date"] {
+        width: 100%;
+        max-width: 250px;
+      }
+      table, th, td {
+        font-size: 0.9em;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="logo-container">
+    <img id="iconoImagen" src="icono.png" alt="Icono personalizado">
+    <h1>Calculadora de Pasajes con Calendario</h1>
+  </div>
+
+  <div class="form-group">
+    <label>🔥 Valor pasaje integrado: <input type="number" id="valorIntegrado" value="4110"></label>
+    <label>🔥 Valor pasaje simple: <input type="number" id="valorSimple" value="3430"></label>
+  </div>
+
+  <div class="form-group">
+    <label>📅 Inicio quincena: <input type="date" id="fechaInicio" placeholder="dd/mm/aaaa"></label>
+    <label>📅 Fin quincena: <input type="date" id="fechaFin" placeholder="dd/mm/aaaa"></label>
+    <button onclick="generarCalendario()">Generar días</button>
+  </div>
+
+  <table id="tablaDias" style="display:none;">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Día</th>
+        <th># Pasajes Integrados</th>
+        <th># Pasajes Simples</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="controls">
+    <button id="btnCalcular" onclick="calcularTotal()" style="display:none;">Calcular Pasaje</button>
+  </div>
+
+  <div class="resultado" id="resultado"></div>
+
+  <script>
+    function obtenerFechaLocal(valorFecha) {
+      const partes = valorFecha.split('-');
+      return new Date(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2]));
+    }
+
+    function generarCalendario() {
+      const inicio = obtenerFechaLocal(document.getElementById('fechaInicio').value);
+      const fin = obtenerFechaLocal(document.getElementById('fechaFin').value);
+      const tbody = document.querySelector('#tablaDias tbody');
+      tbody.innerHTML = '';
+
+      if (isNaN(inicio) || isNaN(fin) || inicio > fin) {
+        alert('Selecciona un rango válido de fechas.');
+        return;
+      }
+
+      const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      let fecha = new Date(inicio);
+
+      while (fecha <= fin) {
+        const diaNombre = diasSemana[fecha.getDay()];
+        const fechaStr = fecha.toISOString().split('T')[0];
+
+        const fila = document.createElement('tr');
+        fila.innerHTML = `
+          <td>${fechaStr}</td>
+          <td>${diaNombre}</td>
+          <td><input type="number" min="0" value="0" id="integrado-${fechaStr}"></td>
+          <td><input type="number" min="0" value="0" id="simple-${fechaStr}"></td>
+        `;
+        tbody.appendChild(fila);
+
+        fecha.setDate(fecha.getDate() + 1);
+      }
+
+      document.getElementById('tablaDias').style.display = 'table';
+      document.getElementById('btnCalcular').style.display = 'inline-block';
+      document.getElementById('resultado').innerText = '';
+    }
+
+    function calcularTotal() {
+      const valorIntegrado = parseInt(document.getElementById('valorIntegrado').value);
+      const valorSimple = parseInt(document.getElementById('valorSimple').value);
+      let total = 0;
+
+      const filas = document.querySelectorAll('#tablaDias tbody tr');
+      filas.forEach(fila => {
+        const fecha = fila.children[0].innerText;
+        const integrados = parseInt(document.getElementById(`integrado-${fecha}`).value) || 0;
+        const simples = parseInt(document.getElementById(`simple-${fecha}`).value) || 0;
+
+        total += (integrados * valorIntegrado) + (simples * valorSimple);
+      });
+
+      document.getElementById('resultado').innerText = `💸 Total a pagar por quincena: $${total.toLocaleString()}`;
+    }
+  </script>
+
+</body>
+</html>
